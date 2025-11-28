@@ -3,12 +3,7 @@
  */
 import { promises as fs } from 'fs';
 import path from 'path';
-import { SwaggerParserTool } from './tools/swagger-parser-tool';
 import { OptimizedSwaggerParserTool } from './tools/optimized-swagger-parser-tool';
-import { TypeScriptTypesGeneratorTool } from './tools/typescript-types-generator-tool';
-import { ApiClientGeneratorTool } from './tools/api-client-generator-tool';
-import { FileWriterTool } from './tools/file-writer-tool';
-import { TemplateManagerTool } from './tools/template-manager-tool';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 // HTTP协议未合并到正式仓库，暂时移除
@@ -28,7 +23,7 @@ export interface SwaggerMcpConfig {
 export async function main(configPath = './swagger-mcp-config.json'): Promise<void> {
   try {
     // 读取配置文件
-    console.log(`加载配置文件: ${configPath}`);
+    console.error(`加载配置文件: ${configPath}`);
     const configContent = await fs.readFile(configPath, 'utf8');
     const config: SwaggerMcpConfig = JSON.parse(configContent);
     
@@ -55,18 +50,13 @@ export async function createMcpServer(config: {
     version: config.version,
   });
   
-  // 注册工具
-  new SwaggerParserTool().register(server);
-  new OptimizedSwaggerParserTool().register(server);
-  new TypeScriptTypesGeneratorTool().register(server);
-  new ApiClientGeneratorTool().register(server);
-  new FileWriterTool().register(server);
-  new TemplateManagerTool().register(server);
+  // 注册工具 - 仅注册 parse-swagger-lite
+  new OptimizedSwaggerParserTool().registerLiteOnly(server);
   
   // 仅使用stdio传输
   const transport = new StdioServerTransport();
   server.connect(transport);
-  console.log(`🚀 MCP服务器已启动，使用stdio传输`);
+  console.error(`🚀 MCP服务器已启动，使用stdio传输`);
 }
 
 // 如果直接运行此文件，则启动main函数
